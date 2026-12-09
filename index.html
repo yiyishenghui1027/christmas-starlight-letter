@@ -74,6 +74,11 @@ section{display:grid;grid-template-rows:auto minmax(240px,1fr) auto;align-items:
 .forming #treeStar,.formed #treeStar{animation:none;transform:translateY(0);transition:transform 3.6s cubic-bezier(.42,0,.2,1)}
 .forming #treeBody{visibility:visible;animation:treeIn 3s 2.4s both}.formed #treeBody{visibility:visible;opacity:1}
 .forming .starHint{opacity:0}
+#topHeart{opacity:0;filter:drop-shadow(0 0 7px #f27eb9a6)}
+.forming #topHeart{animation:treeIn 1.15s 2.35s both}
+.forming #starShape{animation:treeIn 1.15s 2.35s reverse both}
+.formed #topHeart{opacity:1}
+.formed #starShape{display:none}
 @keyframes treeIn{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){.greeting,.hero-actions,#treeStar{animation:none}.formed #treeStar{transition:none}}
 #wishCard{position:fixed;inset:auto 0 max(18px,env(safe-area-inset-bottom));margin:0 auto;width:min(360px,90vw);padding:20px 24px;text-align:center;border-radius:16px;background:linear-gradient(150deg,#fff6e3,#eedcc1);box-shadow:0 10px 48px #03081770}
@@ -94,7 +99,7 @@ body{isolation:isolate}main{background:transparent}#night{height:100vh;height:10
 </style>
 <div id="night" aria-hidden="true"><div id="skyWheel"><canvas id="mist"></canvas><canvas id="distant"></canvas><canvas id="nearby"></canvas></div></div><main><header><span><b>✴</b> 冬日来信</span><div class="head-actions"><button id="sound" type="button" aria-label="互动音效" aria-pressed="true">音效开</button><button id="motion" type="button">暂停星空</button><i>December 25</i></div></header>
 <section><div class="sky" aria-hidden="true"></div><div class="copy"><div class="greeting"><div class="script" lang="en">Merry Christmas,</div><h1>圣诞快乐，<wbr>我喜欢的你。</h1></div><div class="hero-actions"><p class="intro">这棵树，把最亮的那颗星留给你。</p><button class="open" id="open">✉ &nbsp; 拆开我的信</button><a class="jump" href="#gifts">发现小惊喜 ↓</a></div></div>
-<svg class="art" viewBox="13 0 640 560" aria-label="点亮金星，让星光汇成圣诞树" role="group"><defs><linearGradient id="bark"><stop stop-color="#50362e"/><stop offset=".46" stop-color="#b88b5f"/><stop offset="1" stop-color="#654638"/></linearGradient><radialGradient id="halo"><stop stop-color="#ffd686" stop-opacity=".42"/><stop offset="1" stop-color="#ffe591" stop-opacity="0"/></radialGradient></defs><g id="scene"></g></svg><button id="idleHint" hidden>轻点金星，让星光聚成圣诞树</button></section>
+<svg class="art" viewBox="13 0 640 560" aria-label="点亮金星，让星光汇成圣诞树，树顶的爱心可以许愿" role="group"><defs><linearGradient id="heartGlow" x2=".75" y2="1"><stop stop-color="#ffd2e6"/><stop offset=".52" stop-color="#f683b9"/><stop offset="1" stop-color="#c94b88"/></linearGradient><linearGradient id="bark"><stop stop-color="#50362e"/><stop offset=".46" stop-color="#b88b5f"/><stop offset="1" stop-color="#654638"/></linearGradient><radialGradient id="halo"><stop stop-color="#ffd686" stop-opacity=".42"/><stop offset="1" stop-color="#ffe591" stop-opacity="0"/></radialGradient></defs><g id="scene"></g></svg><button id="idleHint" hidden>轻点金星，让星光聚成圣诞树</button></section>
 <div id="gifts" aria-labelledby="gift-title"><h2 id="gift-title">给你藏了三份小惊喜</h2>
 <div class="trio">
 <article><h3>一颗心的距离</h3><p>顺着最亮的星星点下去。</p>
@@ -171,7 +176,7 @@ soundSwitch.onclick=()=>{
 };
 const heartNotes=[392,440,523.25,587.33,659.25,783.99,880,1046.5];
 const scene=document.querySelector('#scene');let seed=25;function rand(){seed=seed*16807%2147483647;return seed/2147483647}
-// A rising helix of stardust traces the silhouette of the tree.
+// Gold lights trace the silhouette of the pine tree.
 let art='<g id="treeBody"><path d="M319 470 Q332 465 346 471 L351 526 Q335 533 314 526Z" fill="url(#bark)" stroke="#ae865e" stroke-width="1.6"/><path d="M325 483l-2 36m14-39 2 41" stroke="#e5bd8e" opacity=".45" fill="none"/><circle cx="333" cy="55" r="68" fill="url(#halo)"/>';
 const landingPoints=[];
 // Each tier flares outward and returns inward at the next branch collar.
@@ -203,12 +208,12 @@ for(let i=0;i<900;i++){
   if(i%4===0)landingPoints.push([px,py]);
 }
 art+='<path d="'+specks.join(' ')+'" stroke="#ffe5ba" stroke-linecap="round" opacity=".65"/>';
-art+='</g><g id="treeStar" role="button" tabindex="0" aria-label="点亮星星，让星光汇成圣诞树"><circle cx="333" cy="55" r="36" fill="transparent"/><text x="372" y="61" class="starHint"></text><path class="gold" d="m333 29 7 18 19 1-15 12 5 19-16-11-16 11 5-19-15-12 19-1z" fill="#f4d28b"/><path d="m333 29 1 27-17 23 16-11 16 11-15-23 25-8-19-1z" fill="#cc9d5d"/></g>';
+art+='</g><g id="treeStar" role="button" tabindex="0" aria-label="点亮星星，让星光汇成圣诞树"><circle cx="333" cy="55" r="36" fill="transparent"/><text x="372" y="61" class="starHint"></text><g id="starShape"><path class="gold" d="m333 29 7 18 19 1-15 12 5 19-16-11-16 11 5-19-15-12 19-1z" fill="#f4d28b"/><path d="m333 29 1 27-17 23 16-11 16 11-15-23 25-8-19-1z" fill="#cc9d5d"/></g><g id="topHeart" aria-hidden="true"><path d="M333 76C328 72 307 58 307 45C307 31 325 27 333 39C341 27 359 31 359 45C359 58 338 72 333 76Z" fill="url(#heartGlow)" stroke="#ffd1e6" stroke-width="1.6"/><path d="M313 45Q315 36 324 37" fill="none" stroke="#fff0f7" stroke-linecap="round" stroke-width="1.8"/></g></g>';
 scene.innerHTML=art;
 function finishTree(){
   scene.classList.replace('forming','formed');
-  treeStar.querySelector('.starHint').textContent='点星星，许个愿';
-  treeStar.setAttribute('aria-label','点亮树顶星，许个愿');
+  treeStar.querySelector('.starHint').textContent='点爱心，许个愿';
+  treeStar.setAttribute('aria-label','点树顶的粉色爱心，许个愿');
 }
 function activateStar(){
   if(scene.classList.contains('formed')){makeWish();return}
@@ -217,30 +222,105 @@ function activateStar(){
   scene.classList.add('forming');
   resetHint();
   if(reducedMotion.matches){finishTree();return}
+  gatherStars();
+}
+
+function starProjection(){
+  const wheel=document.querySelector('#skyWheel');
+  const bounds=wheel.getBoundingClientRect();
+  const side=wheel.clientWidth;
+  const tilt=new DOMMatrixReadOnly(getComputedStyle(wheel).transform);
+  const drift=new DOMMatrixReadOnly(getComputedStyle(document.querySelector('#distant')).transform).m41;
+  const centerX=bounds.left+bounds.width/2;
+  const centerY=bounds.top+bounds.height/2;
+  return ({x,y})=>{
+    // Both star layers scroll across two panels, with a copy at the seam.
+    const panelX=(x*side+drift+2*side)%(2*side);
+    if(panelX>side)return null;
+    const localX=panelX-side/2, localY=(y-.5)*side;
+    return new DOMPoint(centerX+tilt.a*localX+tilt.c*localY,centerY+tilt.b*localX+tilt.d*localY);
+  };
+}
+
+function visibleStarSources(){
+  const project=starProjection();
+  const viewport=window.visualViewport;
+  const left=viewport?.offsetLeft??0, top=viewport?.offsetTop??0;
+  const width=viewport?.width??innerWidth, height=viewport?.height??innerHeight;
+  const cellSize=width<700?30:42;
+  const columns=Math.ceil(width/cellSize);
+  const cells=new Map();
+  for(const star of skyStars){
+    const point=project(star);
+    if(!point)continue;
+    const x=point.x-left,y=point.y-top;
+    if(x<10||x>width-10||y<10||y>height-10)continue;
+    const index=Math.floor(y/cellSize)*columns+Math.floor(x/cellSize);
+    const previous=cells.get(index);
+    if(!previous||star.mag<previous.mag)cells.set(index,star);
+  }
+  return [...cells.values()];
+}
+
+function gatherStars(){
   const ns='http://www.w3.org/2000/svg';
   const flight=document.createElementNS(ns,'g');
   flight.setAttribute('aria-hidden','true');
-  scene.insertBefore(flight,scene.querySelector('#treeStar'));
-  for(const [x,y] of landingPoints){
-    const dot=document.createElementNS(ns,'circle');
-    const angle=rand()*2*Math.PI, radius=320+rand()*420;
-    const dx=333+Math.cos(angle)*radius-x, dy=265+Math.sin(angle)*radius*.68-y;
-    dot.setAttribute('cx',x);dot.setAttribute('cy',y);
-    dot.setAttribute('r',.8+rand()*1.8);dot.setAttribute('fill',rand()<.25?'#dae8ff':'#ffe3a5');
-    dot.style.opacity='0';flight.append(dot);
-    const animation=dot.animate([
-      {transform:'translate('+dx+'px,'+dy+'px)',opacity:0},
-      {offset:.18,transform:'translate('+dx*.9+'px,'+dy*.9+'px)',opacity:.95},
-      {offset:.84,transform:'translate(0,0)',opacity:1},
-      {transform:'translate(0,0)',opacity:0}
-    ],{delay:rand()*900,duration:4100+rand()*850,easing:'cubic-bezier(.22,.6,.36,1)',fill:'both'});
-    animation.onfinish=()=>{dot.remove();if(!flight.childElementCount){flight.remove();finishTree()}};
+  scene.insertBefore(flight,treeStar);
+  const sources=visibleStarSources();
+  const targets=landingPoints.slice();
+  for(const list of [sources,targets]){
+    for(let i=list.length-1;i>0;i--){
+      const j=Math.floor(rand()*(i+1));
+      [list[i],list[j]]=[list[j],list[i]];
+    }
+  }
+  const count=Math.min(sources.length,targets.length);
+  const animations=[];
+  const waveCount=5;
+  for(let wave=0;wave<waveCount;wave++){
+    setTimeout(()=>{
+      // Read the moving sky again at takeoff so every wave starts on the current star positions.
+      const project=starProjection();
+      const toScene=scene.getScreenCTM().inverse();
+      for(let i=wave;i<count;i+=waveCount){
+        const star=sources[i],source=project(star);
+        if(!source)continue;
+        const [x,y]=targets[i];
+        const start=source.matrixTransform(toScene);
+        const dx=start.x-x,dy=start.y-y;
+        const bend=(rand()-.5)*.44;
+        const dot=document.createElementNS(ns,'circle');
+        dot.setAttribute('cx',x);dot.setAttribute('cy',y);
+        dot.setAttribute('r',Math.max(1.1,Math.min(3,star.radius*1.4)));
+        dot.setAttribute('fill',star.color);
+        flight.append(dot);
+        const at=(offset,remaining,curve,opacity)=>({
+          offset,opacity,
+          transform:'translate('+(dx*remaining-dy*curve*bend)+'px,'+(dy*remaining+dx*curve*bend)+'px)'
+        });
+        const animation=dot.animate([
+          at(0,1,0,.45),at(.12,.985,.03,1),at(.4,.62,.55,.95),
+          at(.75,.14,.32,.93),at(.88,0,0,.9),at(1,0,0,0)
+        ],{duration:4200+rand()*750,easing:'ease-in-out',fill:'forwards'});
+        animations.push(animation.finished.then(()=>dot.remove()));
+      }
+      if(wave===waveCount-1){
+        Promise.all(animations).then(()=>{flight.remove();finishTree()});
+      }
+    },wave*145);
   }
 }
 
-
 // Draw the distant star field once per size, independently of foreground twinkling.
-const catalog=JSON.parse(document.querySelector('#catalog').textContent);
+const skyStars=JSON.parse(document.querySelector('#catalog').textContent).map(([ra,dec,mag,colorIndex])=>({
+  // Equatorial panorama: 360 degrees of right ascension span two panel widths.
+  x:((180-ra+360)%360)/180,
+  y:(90-dec)/180,
+  mag,
+  color:colorIndex===null?'#eff1ff':colorIndex<.3?'#cbdfff':colorIndex<.85?'#faf0db':'#ffd5af',
+  radius:.37+.52*Math.pow(10,-.13*(mag-4))
+}));
 const night=document.querySelector('#night');
 const motionControl=document.querySelector('#motion');
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
@@ -287,14 +367,12 @@ function drawNight(){
     glow.addColorStop(1,'rgba(109,126,164,0)');
     mist.fillStyle=glow;mist.fillRect(x-r,y-r,r*2,r*2);
   }
-  // Equatorial panorama: 360 degrees of right ascension span two panel widths.
-  for(const [ra,dec,mag,colorIndex] of catalog){
-    const x=((180-ra+360)%360)/180*w;
-    const y=(90-dec)/180*h;
+  for(const star of skyStars){
+    const {mag,radius,color}=star;
+    const x=star.x*w,y=star.y*h;
     const ctx=mag<3.5?nearby:distant;
-    const radius=.37+.52*Math.pow(10,-.13*(mag-4));
     ctx.globalAlpha=Math.min(.96,.23+(7.3-mag)*.105);
-    ctx.fillStyle=colorIndex===null?'#eff1ff':colorIndex<.3?'#cbdfff':colorIndex<.85?'#faf0db':'#ffd5af';
+    ctx.fillStyle=color;
     ctx.beginPath();ctx.arc(x,y,radius,0,Math.PI*2);ctx.fill();
     if(mag<2){
       ctx.globalAlpha=.12;ctx.beginPath();ctx.arc(x,y,radius*2.8,0,Math.PI*2);ctx.fill();
@@ -345,7 +423,7 @@ function flourish(target,frames,duration){
 function makeWish(){
   chime([987.77,783.99,659.25],.14,1.05);
   const halo=treeStar.querySelector('circle').cloneNode();
-  halo.setAttribute('stroke','#ffe1a1');halo.setAttribute('pointer-events','none');
+  halo.setAttribute('stroke','#f7a8ce');halo.setAttribute('pointer-events','none');
   halo.style.transformOrigin='333px 55px';
   treeStar.before(halo);
   flourish(halo,[{transform:'scale(.4)',opacity:.9},{transform:'scale(1.8)',opacity:0}],950);
