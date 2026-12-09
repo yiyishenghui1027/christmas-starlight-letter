@@ -80,10 +80,13 @@ section{display:grid;grid-template-rows:auto minmax(240px,1fr) auto;align-items:
 #wishCard::backdrop{background:#080c172e;backdrop-filter:none}
 #wishCard h2{font-size:23px;margin:5px 0}.wishSeal{color:#986a36;font-size:23px}#wishReply{margin:10px 0 15px}#wishCard button{margin:auto;padding:6px 18px;border:1px solid #b7976d;border-radius:20px}
 @media(prefers-reduced-motion:no-preference){#wishCard[open]{animation:riseCard .48s cubic-bezier(.2,.75,.25,1)}@keyframes riseCard{from{transform:translateY(26px);opacity:0}to{transform:none;opacity:1}}}
+#idleHint{grid-area:2/1;align-self:center;justify-self:center;z-index:2;position:relative;top:46px;border:1px solid #ab8c58;border-radius:20px;padding:9px 16px;background:#181c29;color:#ffe7b5;font:14px Georgia,"Songti SC",serif;cursor:pointer}
+#idleHint::before{content:"";position:absolute;top:-5px;left:calc(50% - 4px);width:8px;height:8px;background:#181c29;border:solid #ab8c58;border-width:1px 0 0 1px;transform:rotate(45deg)}
+@media(prefers-reduced-motion:no-preference){#idleHint:not([hidden]){animation:hintAppear .4s ease-out both}@keyframes hintAppear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}}
 </style>
 <main><header><span><b>✴</b> 冬日来信</span><div class="head-actions"><button id="motion" type="button">暂停星空</button><i>December 25</i></div></header><div id="night" aria-hidden="true"><div id="skyWheel"><canvas id="mist"></canvas><canvas id="distant"></canvas><canvas id="nearby"></canvas></div></div>
 <section><div class="sky" aria-hidden="true"></div><div class="copy"><div class="greeting"><div class="script" lang="en">Merry Christmas,</div><h1>圣诞快乐，<wbr>我喜欢的你。</h1></div><div class="hero-actions"><p class="intro">这棵树，把最亮的那颗星留给你。</p><button class="open" id="open">✉ &nbsp; 拆开我的信</button><a class="jump" href="#gifts">发现小惊喜 ↓</a></div></div>
-<svg class="art" viewBox="13 0 640 560" aria-label="点亮金星，让星光汇成圣诞树" role="group"><defs><linearGradient id="bark"><stop stop-color="#50362e"/><stop offset=".46" stop-color="#b88b5f"/><stop offset="1" stop-color="#654638"/></linearGradient><radialGradient id="halo"><stop stop-color="#ffd686" stop-opacity=".42"/><stop offset="1" stop-color="#ffe591" stop-opacity="0"/></radialGradient></defs><g id="scene"></g></svg></section>
+<svg class="art" viewBox="13 0 640 560" aria-label="点亮金星，让星光汇成圣诞树" role="group"><defs><linearGradient id="bark"><stop stop-color="#50362e"/><stop offset=".46" stop-color="#b88b5f"/><stop offset="1" stop-color="#654638"/></linearGradient><radialGradient id="halo"><stop stop-color="#ffd686" stop-opacity=".42"/><stop offset="1" stop-color="#ffe591" stop-opacity="0"/></radialGradient></defs><g id="scene"></g></svg><button id="idleHint" hidden>轻点金星，让星光聚成圣诞树</button></section>
 <div id="gifts" aria-labelledby="gift-title"><h2 id="gift-title">给你藏了三份小惊喜</h2>
 <div class="trio">
 <article><h3>一颗心的距离</h3><p>顺着最亮的星星点下去。</p>
@@ -147,6 +150,7 @@ function activateStar(){
   if(scene.classList.contains('formed')){makeWish();return}
   if(scene.classList.contains('forming'))return;
   scene.classList.add('forming');
+  resetHint();
   if(reducedMotion.matches){finishTree();return}
   const ns='http://www.w3.org/2000/svg';
   const flight=document.createElementNS(ns,'g');
@@ -233,6 +237,25 @@ document.querySelectorAll('.lamp').forEach(lamp=>{
   lamp.style.setProperty('--delay',Math.max(0,(Number(lamp.getAttribute('cy'))-100)*2.5)+'ms');
 });
 const treeStar=document.querySelector('#treeStar');
+const idleHint=document.querySelector('#idleHint');
+let hintTimer,starInView=false;
+function canHint(){
+  return starInView && !document.hidden && !scene.classList.contains('forming') && !scene.classList.contains('formed') && !document.querySelector('dialog[open]');
+}
+function resetHint(){
+  clearTimeout(hintTimer);
+  idleHint.hidden=true;
+  if(canHint())hintTimer=setTimeout(()=>{if(canHint())idleHint.hidden=false},10000);
+}
+new IntersectionObserver(([entry])=>{
+  starInView=entry.intersectionRatio>=.8;
+  resetHint();
+},{threshold:[0,.8]}).observe(treeStar);
+idleHint.onclick=()=>{treeStar.focus({preventScroll:true});activateStar()};
+document.addEventListener('click',event=>{if(!idleHint.contains(event.target))resetHint()});
+document.addEventListener('keydown',event=>{if(event.target!==idleHint)resetHint()});
+document.addEventListener('visibilitychange',resetHint);
+document.addEventListener('close',resetHint,true);
 const wishes=['愿你每次抬头，都遇见一点星光。','下一场雪，想和你一起看。','我的圣诞愿望里，一直都有你。'];
 let wishCount=0;
 
