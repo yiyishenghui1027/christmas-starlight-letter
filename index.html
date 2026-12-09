@@ -86,6 +86,11 @@ section{display:grid;grid-template-rows:auto minmax(240px,1fr) auto;align-items:
 @media(max-width:520px){.head-actions{gap:7px}.head-actions i{display:none}}
 body{isolation:isolate}main{background:transparent}#night{height:100vh;height:100lvh;contain:strict;transform:translateZ(0)}
 #night::before{filter:none;opacity:.7}
+@media(pointer:coarse){
+  html,body{height:100%;overflow:hidden}
+  main{height:100%;min-height:0;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain}
+  #night{inset:0 0 auto;pointer-events:none}
+}
 </style>
 <div id="night" aria-hidden="true"><div id="skyWheel"><canvas id="mist"></canvas><canvas id="distant"></canvas><canvas id="nearby"></canvas></div></div><main><header><span><b>✴</b> 冬日来信</span><div class="head-actions"><button id="sound" type="button" aria-label="互动音效" aria-pressed="true">音效开</button><button id="motion" type="button">暂停星空</button><i>December 25</i></div></header>
 <section><div class="sky" aria-hidden="true"></div><div class="copy"><div class="greeting"><div class="script" lang="en">Merry Christmas,</div><h1>圣诞快乐，<wbr>我喜欢的你。</h1></div><div class="hero-actions"><p class="intro">这棵树，把最亮的那颗星留给你。</p><button class="open" id="open">✉ &nbsp; 拆开我的信</button><a class="jump" href="#gifts">发现小惊喜 ↓</a></div></div>
@@ -246,10 +251,17 @@ function setSkyPlaying(playing){
 setSkyPlaying(!reducedMotion.matches);
 reducedMotion.addEventListener('change',event=>setSkyPlaying(!event.matches));
 motionControl.onclick=()=>setSkyPlaying(night.classList.contains('paused'));
+let skyLayoutWidth=0;
 function sizeNight(){
-  // Large viewport units stay stable while mobile browser controls slide in and out.
-  const side=Math.ceil(Math.hypot(night.clientWidth,night.clientHeight))+4;
-  night.style.setProperty('--sky-size',side+'px');
+  const width=document.documentElement.clientWidth;
+  const mobile=matchMedia('(pointer:coarse)').matches || width<=700;
+  // Keep the camera anchored through toolbar changes, keyboard and touch release.
+  // A real width change (rotation or split view) establishes a new camera frame.
+  if(mobile && width===skyLayoutWidth)return;
+  skyLayoutWidth=width;
+  const height=mobile?Math.max(window.innerHeight,screen.height):window.innerHeight;
+  night.style.height=height+'px';
+  night.style.setProperty('--sky-size',(Math.ceil(Math.hypot(width,height))+4)+'px');
 }
 function drawNight(){
   const layers=Array.from(night.querySelectorAll('canvas'));
@@ -298,7 +310,7 @@ function drawNight(){
 }
 sizeNight();
 drawNight();
-new ResizeObserver(sizeNight).observe(night);
+window.addEventListener('resize',sizeNight,{passive:true});
 const sky=document.querySelector('.sky');
 document.querySelectorAll('.lamp').forEach(lamp=>{
   lamp.style.setProperty('--delay',Math.max(0,(Number(lamp.getAttribute('cy'))-100)*2.5)+'ms');
