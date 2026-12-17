@@ -869,7 +869,7 @@ function placeRound(){
 }
 $('again').onclick=()=>{round++;placeRound();nodes[0].focus({preventScroll:true})};placeRound();
 
-const invites=['一起去看流星雨，\n在星空下互相说“我爱你”。','用同一根吸管，\n一起喝冬天的第一杯奶茶。','各选一首歌，一起散步到两首都放完。','去书店，替对方挑一张明信片。','找一家有窗边座位的小店，一起画窗外的冬天。'];
+const invites=['一起去看流星雨，\n在星空下互相说“我爱你”。','用同一根吸管，\n一起喝冬天的第一杯奶茶。','各选一首歌，\n一起散步到两首都放完。','去书店，替对方挑一张明信片。','找一家有窗边座位的小店，\n一起画窗外的冬天。'];
 let pile=[],lastInvite='';
 for(let i=0;i<32;i++){
   const flake=document.createElement('i');flake.className='grain';
