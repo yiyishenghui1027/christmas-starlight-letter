@@ -518,31 +518,58 @@ const scene=document.querySelector('#scene');let seed=25;function rand(){seed=se
 // Gold lights trace the silhouette of the pine tree.
 let art='<g id="treeBody"><path d="M319 470 Q332 465 346 471 L351 526 Q335 533 314 526Z" fill="url(#bark)" stroke="#ae865e" stroke-width="1.6"/><path d="M325 483l-2 36m14-39 2 41" stroke="#e5bd8e" opacity=".45" fill="none"/><circle cx="333" cy="55" r="68" fill="url(#halo)"/>';
 const landingPoints=[];
-// Each tier flares outward and returns inward at the next branch collar.
-const edge=[[0,70],[20,122],[54,168],[29,162],[57,214],[87,245],[48,239],[84,290],[117,324],[69,314],[110,375],[147,410],[91,398],[134,453],[170,478],[103,485],[52,480],[0,488]];
-const rim=[...edge.map(([w,y])=>[333+w,y]),...edge.slice(1,-1).reverse().map(([w,y])=>[333-w,y])];
-art+='<path d="M'+rim.map(p=>p.join(' ')).join(' L')+' Z" fill="url(#evergreen)" fill-opacity=".95" stroke="#e6c68e" stroke-width="2.2" stroke-linejoin="round"/>';
-for(const [width,y] of [[54,168],[87,245],[117,324],[147,410]]){
-  art+='<path d="M'+(333-width)+' '+y+' Q301 '+(y-5)+' 332 '+(y-27)+' Q365 '+(y-4)+' '+(333+width)+' '+y+'" fill="none" stroke="#e6c68e" stroke-width="2.2" stroke-linecap="round"/>';
+// Mirror one curved edge about the trunk. Each collar is also the endpoint
+// of an interior gold seam, so the branch tips are stroked only once.
+const tiers=[
+  [54,168,31,164,143],
+  [87,245,50,240,219],
+  [117,324,72,319,298],
+  [147,410,96,405,383]
+];
+const curves=[];
+let reach=0,level=70;
+for(const [tip,y,neck,join] of tiers){
+  const w=tip-reach,h=y-level;
+  curves.push([reach+w*.24,level+h*.46,tip-w*.47,y-h*.28,tip-3,y-5],
+              [tip+2,y-1,tip+1,y+1,tip-5,y],
+              [tip-10,y,neck+6,join+1.5,neck,join]);
+  reach=neck;level=join;
 }
-for(let i=1;i<=rim.length;i++){
-  const [x,y]=rim[i-1], [nx,ny]=rim[i%rim.length];
-  const steps=Math.ceil(Math.hypot(nx-x,ny-y)/10);
-  for(let j=0;j<steps;j++){
-    const px=x+(nx-x)*j/steps,py=y+(ny-y)*j/steps;
-    if(j%2===0)landingPoints.push([px,py]);
-    art+='<circle class="lamp" cx="'+px+'" cy="'+py+'" r="'+(.9+rand()*1.4)+'"/>';
-  }
+curves.push([119,441,142,461,167,474],[173,477,172,479,165,480],
+            [106,490,88,476,49,483],[29,486,14,489,0,489]);
+const right=[[0,70],...curves.map(c=>c.slice(-2))];
+let silhouette='M333 70';
+function cubic(side,[a,b,c,d,x,y]){
+  return ' C'+[333+side*a,b,333+side*c,d,333+side*x,y].join(' ');
 }
+for(const c of curves)silhouette+=cubic(1,c);
+for(let i=curves.length-1;i>=0;i--){
+  const [a,b,c,d]=curves[i];
+  silhouette+=cubic(-1,[c,d,a,b,...right[i]]);
+}
+silhouette+=' Z';
+let seams='';
+for(const [,,neck,y,peak] of tiers){
+  const dx=neck*.44;
+  seams+=' M'+(333-neck)+' '+y+
+    ' C'+[333-neck+dx,y-dx*.25,326,peak,333,peak].join(' ')+
+    ' S'+[333+neck-dx,y-dx*.25,333+neck,y].join(' ');
+}
+art+='<g stroke="#e6c68e" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"><path id="pineEdge" d="'+silhouette+'" fill="url(#evergreen)" fill-opacity=".95"/><path d="'+seams+'" fill="none"/></g>';
+const trace=document.createElementNS('http://www.w3.org/2000/svg','path');
+trace.setAttribute('d',silhouette);
+const perimeter=trace.getTotalLength(),lampCount=Math.round(perimeter/10);
+for(let i=0;i<lampCount;i++){
+  const {x,y}=trace.getPointAtLength(perimeter*i/lampCount);
+  if(i%2===0)landingPoints.push([x,y]);
+  art+='<circle class="lamp" cx="'+x.toFixed(2)+'" cy="'+y.toFixed(2)+'" r="'+(.85+rand()*.85)+'"/>';
+}
+const pineMask=new Path2D(silhouette);
+const maskContext=document.createElement('canvas').getContext('2d');
 const specks=[];
 for(let i=0;i<900;i++){
   const py=72+rand()*404,px=333+(rand()-.5)*340;
-  let inside=false;
-  for(let a=0,b=rim.length-1;a<rim.length;b=a++){
-    const [ax,ay]=rim[a],[bx,by]=rim[b];
-    if((ay>py)!==(by>py)&&px<(bx-ax)*(py-ay)/(by-ay)+ax)inside=!inside;
-  }
-  if(!inside)continue;
+  if(!maskContext.isPointInPath(pineMask,px,py))continue;
   specks.push('M'+px.toFixed(1)+' '+py.toFixed(1)+'h.7');
   if(i%4===0)landingPoints.push([px,py]);
 }
@@ -575,9 +602,9 @@ for(let i=0;i<370;i++){
 document.getElementById('heartSky').insertAdjacentHTML('beforeend',sparks);
 
 const ornaments=[
-  [333,116],[310,149],[355,158],[322,191],[367,213],[284,229],[340,246],
-  [300,273],[393,297],[345,310],[257,315],[309,346],[365,364],[275,385],
-  [436,399],[324,406],[219,399],[244,443],[381,435],[314,463],[455,467],[405,475]
+  [333,112],[315,140],[352,141],[322,191],[361,206],[290,222],[340,246],
+  [300,273],[389,289],[345,318],[270,298],[309,346],[365,364],[275,375],
+  [421,385],[324,406],[237,387],[244,443],[381,435],[314,463],[448,457],[405,463]
 ];
 let garland='';
 ornaments.forEach(([x,y],i)=>{
