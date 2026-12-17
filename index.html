@@ -61,7 +61,7 @@ dialog::backdrop{background:#070c1ac2;backdrop-filter:blur(5px)}
 #night.paused #skyWheel,#night.paused canvas,#night.paused::before{animation-play-state:paused!important}
 #inviteCard{width:min(360px,88vw);border-radius:12px;text-align:center;padding:32px 26px 26px;background:radial-gradient(ellipse at top,#fffaf0,#f4e4cd);outline:1px solid #c9a76c;outline-offset:-8px}
 .snowSeal{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#8c3f39;color:#ffedc8;font-size:24px}
-#inviteCard h2{font-size:26px;margin:15px 0}#invitation{margin:0 auto 24px;max-width:16em}#inviteCard button{margin:auto;padding:8px 22px;border:1px solid #ba9970;border-radius:22px}
+#inviteCard h2{font-size:26px;margin:15px 0}#invitation{white-space:pre-line;margin:0 auto 24px;max-width:16em}#inviteCard button{margin:auto;padding:8px 22px;border:1px solid #ba9970;border-radius:22px}
 #night{background:linear-gradient(145deg,#050813,#090e1c 64%,#080b15)}#night::before{filter:brightness(.72)}
 section{display:grid;grid-template-rows:auto minmax(240px,1fr) auto;align-items:center;justify-items:center;height:max(620px,calc(100svh - 82px));padding:20px 0 26px;box-sizing:border-box}
 .copy{display:contents}.greeting,.hero-actions{z-index:2;text-align:center}.greeting{grid-row:1}.greeting .script{font-size:clamp(21px,2.5vw,36px)}.greeting h1{font-size:clamp(31px,4.3vw,64px);margin:3px 12px 0}.hero-actions{grid-row:3;animation:greetIn 1.3s .12s both}.hero-actions .intro{margin:3px 8px 12px}
@@ -869,7 +869,7 @@ function placeRound(){
 }
 $('again').onclick=()=>{round++;placeRound();nodes[0].focus({preventScroll:true})};placeRound();
 
-const invites=['去看圣诞灯。你挑最喜欢的一盏，我帮你拍照。','分一杯热可可，杯底最后一颗棉花糖归你。','各选一首歌，一起散步到两首都放完。','去书店，替对方挑一张明信片。','找一家有窗边座位的小店，一起画窗外的冬天。'];
+const invites=['去看圣诞灯。你挑最喜欢的一盏，我帮你拍照。','用同一根吸管，\n一起喝冬天的第一杯奶茶。','各选一首歌，一起散步到两首都放完。','去书店，替对方挑一张明信片。','找一家有窗边座位的小店，一起画窗外的冬天。'];
 let pile=[],lastInvite='';
 for(let i=0;i<32;i++){
   const flake=document.createElement('i');flake.className='grain';
